@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Список справ</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    li label {
+      flex: 1;
+      margin-left: 8px;
+    }
+
+    button {
+      background-color: #ff4c4c;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #ff0000;
+    }
+
+    #add-todo {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      background-color: #4caf50;
+    }
+
+    #add-todo:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Список справ</h1>
+    <div class="counters">
+      <p>Всього справ: <span id="item-count">0</span></p>
+      <p>Незроблених справ: <span id="unchecked-count">0</span></p>
+    </div>
+    <ul id="todo-list"></ul>
+    <button id="add-todo">Додати справу</button>
+  </div>
+
+  <script>
+    const list = document.getElementById('todo-list');
+    const itemCountSpan = document.getElementById('item-count');
+    const uncheckedCountSpan = document.getElementById('unchecked-count');
+    const addButton = document.getElementById('add-todo');
+
+    let todos = [];
+
+    // Додавання нової справи
+    function newTodo() {
+      const text = prompt("Введіть нову справу:");
+      if (text) {
+        const todo = {
+          id: Date.now(),
+          text: text,
+          completed: false
+        };
+        todos.push(todo);
+        saveTodos();
+        render();
+        updateCounter();
+      }
+    }
+
+    // Рендер однієї справи
+    function renderTodo(todo) {
+      return `
+        <li data-id="${todo.id}">
+          <input type="checkbox" ${todo.completed ? "checked" : ""} onchange="checkTodo(${todo.id})">
+          <label>${todo.text}</label>
+          <button onclick="deleteTodo(${todo.id})">Видалити</button>
+        </li>
+      `;
+    }
+
+    // Рендер списку
+    function render() {
+      list.innerHTML = todos.map(renderTodo).join('');
+    }
+
+    // Лічильники
+    function updateCounter() {
+      itemCountSpan.textContent = todos.length;
+      uncheckedCountSpan.textContent = todos.filter(todo => !todo.completed).length;
+    }
+
+    // Видалення справи
+    function deleteTodo(id) {
+      todos = todos.filter(todo => todo.id !== id);
+      saveTodos();
+      render();
+      updateCounter();
+    }
+
+    // Позначка виконаної справи
+    function checkTodo(id) {
+      const todo = todos.find(t => t.id === id);
+      if (todo) {
+        todo.completed = !todo.completed;
+        saveTodos();
+        render();
+        updateCounter();
+      }
+    }
+
+    // Local Storage
+    function saveTodos() {
+      localStorage.setItem('todos', JSON.stringify(todos));
+    }
+
+    function loadTodos() {
+      const data = localStorage.getItem('todos');
+      if (data) {
+        todos = JSON.parse(data);
+      }
+    }
+
+    // Подія на кнопку додавання
+    addButton.addEventListener('click', newTodo);
+
+    // Завантаження при старті
+    document.addEventListener('DOMContentLoaded', () => {
+      loadTodos();
+      render();
+      updateCounter();
+    });
+  </script>
+</body>
+</html>
